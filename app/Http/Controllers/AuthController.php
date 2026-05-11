@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -15,28 +15,25 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'username' => 'required',
+            'email'    => 'required|email',
             'password' => 'required',
         ]);
 
-        $username = $request->input('username');
-        $password = $request->input('password');
-
-        if ($username === 'admin' && $password === 'rmsoffice') {
-            Session::put('authenticated', true);
-            Session::put('username', $username);
-
-            return redirect()->route('dashboard'); // palitan ng tamang route name mo
+        if (Auth::attempt($request->only('email', 'password'))) {
+            $request->session()->regenerate();
+            return redirect()->route('dashboard');
         }
 
         return back()->withErrors([
-            'credentials' => 'Username and Password don\'t match.',
-        ])->withInput(['username' => $username]);
+            'credentials' => 'Email and Password don\'t match.',
+        ])->withInput(['email' => $request->email]);
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
-        Session::flush();
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
         return redirect()->route('login');
     }
 }

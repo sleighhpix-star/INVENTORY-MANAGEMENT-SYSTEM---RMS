@@ -277,13 +277,34 @@
 {{-- Photo --}}
 <div class="mb-2">
   <label class="block text-sm font-semibold text-slate-700 mb-1">Photo</label>
-  <input type="file" name="photo" accept="image/*"
-         class="w-full border rounded-lg px-3 py-2 bg-white text-sm
-                {{ $errors->has('photo') ? 'border-red-400 bg-red-50' : '' }}" />
-  @error('photo')
-    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-  @enderror
-  <p class="mt-1 text-xs text-slate-400">JPG, PNG or WebP · Max 3MB</p>
+
+  @if($mode === 'edit')
+    {{-- Current photo preview & remove option (populated by JS when edit modal opens) --}}
+    <div id="current-photo-wrap-edit" class="hidden mb-2">
+      <p class="text-xs text-slate-500 mb-1">Current photo:</p>
+      <div class="flex items-center gap-3">
+        <img id="current-photo-preview-edit" src="" alt="Current photo"
+             class="h-16 w-16 object-cover rounded-lg border border-slate-200 shadow-sm"
+             onerror="this.closest('#current-photo-wrap-edit').classList.add('hidden')" />
+        <label class="flex items-center gap-1.5 cursor-pointer select-none text-sm text-red-600 font-medium">
+          <input type="checkbox" id="remove_photo_edit" name="remove_photo" value="1"
+                 class="accent-red-500 w-4 h-4"
+                 onchange="handleRemovePhotoToggle()" />
+          Remove photo
+        </label>
+      </div>
+    </div>
+  @endif
+
+  <div id="photo-upload-wrap-{{ $mode }}">
+    <input type="file" id="photo_input_{{ $mode }}" name="photo" accept="image/*"
+           class="w-full border rounded-lg px-3 py-2 bg-white text-sm
+                  {{ $errors->has('photo') ? 'border-red-400 bg-red-50' : '' }}" />
+    @error('photo')
+      <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+    @enderror
+    <p class="mt-1 text-xs text-slate-400">JPG, PNG or WebP · Max 3MB</p>
+  </div>
 </div>
 
 
@@ -457,6 +478,22 @@
         physEl._skipInput = false;
       }
       renderUnitConditions(count, units || []);
+    };
+  }
+
+  /* ── Remove-photo toggle (edit mode only) ── */
+  if (MODE === 'edit') {
+    window.handleRemovePhotoToggle = function() {
+      var cb   = document.getElementById('remove_photo_edit');
+      var wrap = document.getElementById('photo-upload-wrap-edit');
+      if (!cb || !wrap) return;
+      if (cb.checked) {
+        wrap.classList.add('hidden');
+        var fileInput = document.getElementById('photo_input_edit');
+        if (fileInput) fileInput.value = '';
+      } else {
+        wrap.classList.remove('hidden');
+      }
     };
   }
 

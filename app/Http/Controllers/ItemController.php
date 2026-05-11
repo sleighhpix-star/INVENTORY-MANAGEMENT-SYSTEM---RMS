@@ -188,6 +188,11 @@ class ItemController extends Controller
                 Storage::disk('public')->delete($item->photo);
             }
             $validated['photo'] = $request->file('photo')->store('items', 'public');
+        } elseif ($request->boolean('remove_photo')) {
+            if ($item->photo) {
+                Storage::disk('public')->delete($item->photo);
+            }
+            $validated['photo'] = null;
         } else {
             unset($validated['photo']);
         }
@@ -222,7 +227,7 @@ class ItemController extends Controller
         }
 
         // ── Check photo change ──────────────────────────────────────────────
-        if (!$changed && $request->hasFile('photo')) {
+        if (!$changed && ($request->hasFile('photo') || ($request->boolean('remove_photo') && $item->photo))) {
             $changed = true;
         }
 

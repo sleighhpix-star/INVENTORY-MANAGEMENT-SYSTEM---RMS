@@ -57,12 +57,12 @@
             </div>
         @endif
 
-        <label class="block text-gray-700 font-medium mb-1">Username</label>
+        <label class="block text-gray-700 font-medium mb-1">Email</label>
         <input
-            name="username"
-            value="{{ old('username') }}"
-            class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 @error('username') border-red-500 @enderror"
-            placeholder="Enter username"
+            name="email"
+            value="{{ old('email') }}"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 @error('email') border-red-500 @enderror"
+            placeholder="Enter email"
         >
 
         <label class="block text-gray-700 font-medium mb-1">Password</label>

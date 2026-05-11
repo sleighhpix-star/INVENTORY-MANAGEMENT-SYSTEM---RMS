@@ -340,7 +340,8 @@
                          class="w-full h-16 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-80 transition"
                          alt="Photo"
                          loading="lazy"
-                         onclick="openPhotoModal('{{ asset('storage/' . $item->photo) }}')" />
+                         onerror="this.onclick=null;this.style.cursor='default';this.outerHTML='<div class=&quot;w-full h-16 rounded-lg bg-slate-200/70 flex items-center justify-center text-xs text-slate-600&quot;>No photo</div>'"
+                         onclick="openPhotoModal('{{ asset('storage/' . $item->photo) }}')"/>
                   @else
                     <div class="w-full h-16 rounded-lg bg-slate-200/70 flex items-center justify-center text-xs text-slate-600">
                       No photo
@@ -626,6 +627,24 @@
 
     if (window.reinitEditUnits) {
       window.reinitEditUnits(parseInt(item.physical) || 0, unitData);
+    }
+
+    /* ── Photo preview & remove-checkbox reset ── */
+    var photoWrap    = document.getElementById('current-photo-wrap-edit');
+    var photoPreview = document.getElementById('current-photo-preview-edit');
+    var removeCb     = document.getElementById('remove_photo_edit');
+    var uploadWrap   = document.getElementById('photo-upload-wrap-edit');
+    var fileInput    = document.getElementById('photo_input_edit');
+
+    if (removeCb)  { removeCb.checked = false; }
+    if (uploadWrap){ uploadWrap.classList.remove('hidden'); }
+    if (fileInput) { fileInput.value = ''; }
+
+    if (item.photo && photoWrap && photoPreview) {
+      photoPreview.src = '/storage/' + item.photo;
+      photoWrap.classList.remove('hidden');
+    } else if (photoWrap) {
+      photoWrap.classList.add('hidden');
     }
 
     document.getElementById('editModal').classList.remove('hidden');
